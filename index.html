@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IP Blocking Admin Panel</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css"
+    />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo">IP</div>
+          <div class="brand-text">
+            <div class="brand-title">Blocking Admin</div>
+            <div class="brand-subtitle">Security Console</div>
+          </div>
+        </div>
+        <nav class="nav">
+          <button class="nav-item active" data-view="blocklist">
+            <i class="ph ph-shield"></i>
+            IP Blocklist
+          </button>
+          <button class="nav-item" data-view="traffic">
+            <i class="ph ph-activity"></i>
+            Traffic Monitor
+          </button>
+          <button class="nav-item" data-view="logs">
+            <i class="ph ph-activity"></i>
+            Security Logs
+          </button>
+          <button class="nav-item" data-view="settings">
+            <i class="ph ph-gear"></i>
+            Settings
+          </button>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="status-pill success">
+            <span class="dot"></span>
+            System Active
+          </div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <header class="topbar">
+          <div class="topbar-title">Security Console</div>
+          <div class="topbar-actions">
+            <div class="user-profile">
+              <div id="userAvatar" class="avatar">KL</div>
+              <div>
+                <div id="userName" class="user-name">Khiem Le</div>
+                <div id="userRole" class="user-role">Senior PM • Admin</div>
+              </div>
+            </div>
+            <select id="userSwitcher" class="select">
+              <option value="1">Khiem Le (Admin)</option>
+              <option value="2">Tracy (Moderator)</option>
+              <option value="3">Guest (Viewer)</option>
+            </select>
+          </div>
+        </header>
+        <div class="view-container">
+        <section id="view-blocklist" class="view active">
+        <header class="content-header">
+          <div>
+            <h1>IP Blocklist</h1>
+            <p class="subtitle">Manage suspicious IP addresses in real time.</p>
+          </div>
+          <div class="header-actions">
+            <div class="search">
+              <i class="ph ph-magnifying-glass"></i>
+              <input
+                id="searchInput"
+                type="text"
+                placeholder="Search IPs, reasons, or status..."
+                autocomplete="off"
+              />
+            </div>
+            <button id="addIpBtn" class="btn primary">
+              <i class="ph ph-plus"></i>
+              Add IP
+            </button>
+          </div>
+        </header>
+        <div class="filter-chips">
+          <button class="chip active" data-filter="all">All</button>
+          <button class="chip" data-filter="critical">Critical</button>
+          <button class="chip" data-filter="last24">Last 24h</button>
+          <button class="chip" data-filter="ipv6">IPv6 only</button>
+        </div>
+
+        <section class="summary">
+          <div class="summary-card">
+            <div class="summary-label">Total Blocked</div>
+            <div id="totalBlocked" class="summary-value">0</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">Blocked Today</div>
+            <div id="blockedToday" class="summary-value">0</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">High Risk Zones</div>
+            <div id="highRiskZones" class="summary-value">0</div>
+          </div>
+          <div class="summary-card risk-meter">
+            <div class="summary-label">
+              Risk Meter
+              <span class="ai-chip">
+                <i class="ph ph-sparkle"></i>
+                AI Insight
+              </span>
+            </div>
+            <div class="risk-meter-body">
+              <div class="risk-bar">
+                <div id="riskFill" class="risk-bar-fill"></div>
+              </div>
+              <div id="riskLabel" class="risk-label">Stable • 72%</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="table-header">
+            <div class="table-title">Blocked IPs</div>
+            <div class="table-meta" id="resultCount">0 results</div>
+            <div class="bulk-actions">
+              <div id="bulkCount" class="bulk-count">0 selected</div>
+              <button id="bulkUnblockBtn" class="btn ghost" disabled>
+                <i class="ph ph-unlock"></i>
+                Bulk Unblock
+              </button>
+              <button id="bulkDeleteBtn" class="btn danger" disabled>
+                <i class="ph ph-trash"></i>
+                Bulk Delete
+              </button>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th class="checkbox-cell">
+                    <input id="selectAll" type="checkbox" />
+                  </th>
+                  <th>IP Address</th>
+                  <th>Date Blocked</th>
+                  <th>Reason</th>
+                  <th>Status</th>
+                  <th class="align-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ipTableBody"></tbody>
+            </table>
+          </div>
+
+          <div id="emptyState" class="empty-state hidden">
+            <div class="empty-icon">
+              <i class="ph ph-ban"></i>
+            </div>
+            <div class="empty-title">No IPs found</div>
+            <div class="empty-subtitle">
+              Try adjusting your search or add a new blocked IP.
+            </div>
+            <button id="emptyAddBtn" class="btn primary">
+              <i class="ph ph-plus"></i>
+              Add IP
+            </button>
+          </div>
+
+          <div id="pagination" class="pagination">
+            <button id="prevPageBtn" class="btn ghost" disabled>
+              <i class="ph ph-arrow-left"></i>
+              Previous
+            </button>
+            <div id="pageIndicator" class="page-indicator">Page 1 of 1</div>
+            <button id="nextPageBtn" class="btn ghost" disabled>
+              Next
+              <i class="ph ph-arrow-right"></i>
+            </button>
+          </div>
+        </section>
+
+        <section class="card warning-card">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="ph ph-sparkle"></i>
+              AI-Detected Potential Threats
+            </div>
+            <div class="table-meta">Auto-scanned every 15 minutes</div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>IP Address</th>
+                  <th>Risk Score</th>
+                  <th>Reason</th>
+                  <th class="align-right">Quick Action</th>
+                </tr>
+              </thead>
+              <tbody id="aiTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+        </section>
+
+        <section id="view-logs" class="view">
+          <header class="content-header">
+            <div>
+              <h1>Security Logs</h1>
+              <p class="subtitle">Operational events recorded with full traceability.</p>
+            </div>
+            <button id="exportLogBtn" class="btn ghost">
+              <i class="ph ph-export"></i>
+              Export Log
+            </button>
+          </header>
+
+          <section class="card">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Event Type</th>
+                    <th>Description</th>
+                    <th>Action By</th>
+                  </tr>
+                </thead>
+                <tbody id="logTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section id="view-settings" class="view">
+          <header class="content-header">
+            <div>
+              <h1>Settings</h1>
+              <p class="subtitle">Control protection, automation, and allowlists.</p>
+            </div>
+            <button id="resetSettingsBtn" class="btn ghost">
+              <i class="ph ph-rotate-ccw"></i>
+              Reset to Defaults
+            </button>
+          </header>
+
+          <section class="settings-grid">
+            <div class="card settings-card">
+              <div class="settings-header">
+                <div>
+                  <div class="settings-title">Protection</div>
+                  <div class="settings-subtitle">Baseline guardrails.</div>
+                </div>
+                <label class="toggle">
+                  <input id="autoProtectToggle" type="checkbox" checked />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="form-group">
+                <label for="aiSensitivity">AI Sensitivity</label>
+                <input id="aiSensitivity" type="range" min="1" max="10" value="7" />
+                <div class="range-labels">
+                  <span>Low</span>
+                  <span>High</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card settings-card">
+              <div class="settings-title">Automation</div>
+              <div class="form-group">
+                <label for="autoUnblock">Auto-unblock period</label>
+                <select id="autoUnblock">
+                  <option value="1h">1 hour</option>
+                  <option value="24h" selected>24 hours</option>
+                  <option value="7d">7 days</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="card settings-card">
+              <div class="settings-title">Whitelist</div>
+              <div class="form-group">
+                <label for="safeIps">Safe IPs</label>
+                <textarea
+                  id="safeIps"
+                  rows="5"
+                  placeholder="Add one IP per line"
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="card settings-card">
+              <div class="settings-title">User Management</div>
+              <div class="user-list">
+                <div class="user-row">
+                  <div class="avatar small">KL</div>
+                  <div class="user-info">
+                    <div class="user-name">Khiem Le</div>
+                    <div class="user-role">Admin</div>
+                  </div>
+                </div>
+                <div class="user-row">
+                  <div class="avatar small">TR</div>
+                  <div class="user-info">
+                    <div class="user-name">Tracy</div>
+                    <div class="user-role">Moderator</div>
+                  </div>
+                </div>
+                <div class="user-row">
+                  <div class="avatar small">GS</div>
+                  <div class="user-info">
+                    <div class="user-name">Guest</div>
+                    <div class="user-role">Viewer</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+        <section id="view-traffic" class="view">
+          <header class="content-header">
+            <div>
+              <h1>Traffic Monitor</h1>
+              <p class="subtitle">Live activity from users across the globe.</p>
+            </div>
+            <div class="bulk-actions">
+              <div id="trafficBulkCount" class="bulk-count">0 selected</div>
+              <button id="trafficBulkBlockBtn" class="btn danger" disabled>
+                <i class="ph ph-shield-slash"></i>
+                Bulk Block
+              </button>
+            </div>
+          </header>
+
+          <section class="card">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="checkbox-cell">
+                      <input id="trafficSelectAll" type="checkbox" />
+                    </th>
+                    <th>Status</th>
+                    <th>IP Address</th>
+                    <th>Location</th>
+                    <th>Path</th>
+                    <th>Request Rate</th>
+                    <th class="align-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="trafficTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+        </div>
+      </main>
+    </div>
+
+    <div id="modalOverlay" class="modal-overlay">
+      <div class="modal">
+        <div class="modal-header">
+          <h2 id="modalTitle">Add IP</h2>
+          <button id="closeModalBtn" class="icon-btn">
+            <i class="ph ph-x"></i>
+          </button>
+        </div>
+        <form id="ipForm" class="modal-body">
+          <div class="form-group">
+            <label for="ipAddress">IP Address</label>
+            <input id="ipAddress" type="text" required />
+            <div id="ipError" class="field-error hidden">
+              Enter a valid IPv4 or IPv6 address.
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="ipReason">Reason</label>
+            <input id="ipReason" type="text" placeholder="e.g. Brute force" />
+          </div>
+          <div class="form-group">
+            <label for="ipStatus">Status</label>
+            <select id="ipStatus">
+              <option value="Blocked">Blocked</option>
+              <option value="Investigating">Investigating</option>
+              <option value="Allowed">Allowed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ipNotes">Notes</label>
+            <textarea
+              id="ipNotes"
+              rows="3"
+              placeholder="Optional notes or context"
+            ></textarea>
+          </div>
+          <div class="modal-footer">
+            <button type="button" id="cancelBtn" class="btn ghost">
+              Cancel
+            </button>
+            <button type="submit" id="saveBtn" class="btn primary">
+              Save
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="confirmOverlay" class="modal-overlay">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>Delete IP</h2>
+          <button id="closeConfirmBtn" class="icon-btn">
+            <i class="ph ph-x"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p id="confirmText">
+            Are you sure you want to remove this IP from the blocklist?
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button id="confirmCancelBtn" class="btn ghost">Cancel</button>
+          <button id="confirmDeleteBtn" class="btn danger">
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="aiOverlay" class="modal-overlay">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>AI Analysis</h2>
+          <button id="closeAiBtn" class="icon-btn">
+            <i class="ph ph-x"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="ai-analysis">
+            <div class="ai-analysis-score">
+              <span class="score-label">Risk Score</span>
+              <span id="aiScore" class="score-value">0/100</span>
+            </div>
+            <div class="ai-analysis-text" id="aiReason"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="aiCancelBtn" class="btn ghost">Cancel</button>
+          <button id="aiConfirmBtn" class="btn warning">
+            Apply Block
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="panelOverlay" class="panel-overlay"></div>
+    <aside id="ipPanel" class="side-panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Access Logs</div>
+          <div id="panelIp" class="panel-subtitle">IP Address</div>
+        </div>
+        <button id="closePanelBtn" class="icon-btn">
+          <i class="ph ph-x"></i>
+        </button>
+      </div>
+      <div class="panel-body">
+        <div id="panelLogs" class="panel-logs"></div>
+      </div>
+    </aside>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
